@@ -444,8 +444,8 @@
       left: 0%;
     }
 
-    /* 5. Quiet Marginalia & Move Ribbon */
-    .ribbon-wrap {
+    /* 5. Quiet Marginalia */
+    .marginalia-wrap {
       position: relative;
       display: flex;
       flex-direction: column;
@@ -507,63 +507,7 @@
       border-color: rgba(225, 45, 27, 0.4);
     }
 
-    .move-ribbon {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      overflow-x: auto;
-      white-space: nowrap;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      border-top: 1px solid var(--hairline);
-      border-bottom: 1px solid var(--hairline);
-      padding: 4px 0;
-      font-size: 11px;
-      min-height: 25px;
-      touch-action: pan-x;
-      -webkit-overflow-scrolling: touch;
-    }
-    .move-ribbon::-webkit-scrollbar { display: none; }
-
     .tap-hint { display: none; }
-
-    .r-num {
-      color: var(--muted);
-      font-size: 10px;
-      margin-left: 6px;
-      margin-right: 1px;
-      user-select: none;
-    }
-    .r-num:first-child { margin-left: 0; }
-
-    .r-move {
-      position: relative;
-      padding: 1px 4px;
-      font-size: 11px;
-      color: var(--ink);
-    }
-    .r-move:hover { background: var(--surface); }
-    .r-move.active { background: var(--surface); font-weight: 500; }
-    .r-move.active::after {
-      content: '';
-      position: absolute;
-      left: 50%;
-      bottom: -1px;
-      transform: translateX(-50%);
-      width: 3px;
-      height: 3px;
-      background: var(--vermilion);
-    }
-    .r-move.has-var::before {
-      content: '';
-      position: absolute;
-      top: 2px;
-      right: 1px;
-      width: 2.5px;
-      height: 2.5px;
-      background: var(--cobalt);
-    }
     /* Expandable Full Move List Popover */
     .move-sheet {
       position: absolute;
@@ -920,9 +864,7 @@
       .sheet-grid { gap: 4px 8px; }
       .sheet-btn, .sheet-var-btn { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 6px; font-size: 12px; }
       .var-chip, .var-return { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 6px; font-size: 11px; }
-      .move-ribbon { min-height: 36px; padding: 2px 0; }
       .tap-hint { display: block; padding: 2px 0; color: var(--muted); font-size: 9px; text-align: center; }
-      .r-move { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 32px; font-size: 12px; }
       .control-bar { flex-wrap: wrap; justify-content: center; gap: 2px 12px; padding-bottom: 2px; }
       .ctrl-group { gap: 4px; flex-wrap: nowrap; }
       .ctrl-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; min-height: 40px; padding: 4px; font-size: 12px; }
@@ -1041,8 +983,8 @@
       <div id="bottomCap" class="player-cap"></div>
     </div>
 
-    <!-- 6. Quiet Marginalia & Move Ribbon -->
-    <section class="ribbon-wrap" aria-label="Move notation and marginalia">
+    <!-- 6. Quiet Marginalia -->
+    <section class="marginalia-wrap" aria-label="Annotations">
       <div id="moveSheet" class="move-sheet" aria-label="Full move list"></div>
 
       <div class="marginalia">
@@ -1052,7 +994,6 @@
         <div id="varChips" class="var-chips"></div>
       </div>
 
-      <div id="moveRibbon" class="move-ribbon"></div>
       <div class="tap-hint" aria-hidden="true">tap left half to go back · tap right half to advance</div>
     </section>
 
@@ -2710,7 +2651,6 @@
         moveSheet: document.getElementById('moveSheet'),
         marginaliaText: document.getElementById('marginaliaText'),
         varChips: document.getElementById('varChips'),
-        moveRibbon: document.getElementById('moveRibbon'),
         btnFlip: document.getElementById('btnFlip'),
         btnTheme: document.getElementById('btnTheme'),
         btnPgn: document.getElementById('btnPgn'),
@@ -2982,7 +2922,7 @@
         renderBoard(node, prev);
         renderPlayerRows(node);
         renderScrubber();
-        updateMoveHighlight();
+        updateMoveSheetHighlight();
         renderMarginalia();
         updateUrlHash();
         if (playSound && prev && prev !== node) playMoveAudio(!!(node.cap || node.kingCheckSq));
@@ -3044,37 +2984,14 @@
         el.scrubberHit.setAttribute('aria-valuenow', String(curPly));
       }
 
-      function renderMoveRibbonAndSheet() {
-        el.moveRibbon.innerHTML = '';
+      function renderMoveSheet() {
         el.moveSheet.innerHTML = '';
-        if (state.mainline.length <= 1) {
-          el.moveRibbon.innerHTML = `<span style="color:var(--muted);font-size:10px;">no moves</span>`;
-          return;
-        }
-        const rFrag = document.createDocumentFragment();
+        if (state.mainline.length <= 1) return;
         const sheetGrid = document.createElement('div');
         sheetGrid.className = 'sheet-grid';
 
         for (let i = 1; i < state.mainline.length; i += 2) {
           const wNode = state.mainline[i], bNode = state.mainline[i + 1] || null;
-          const numSpan = document.createElement('span');
-          numSpan.className = 'r-num';
-          numSpan.textContent = `${wNode.moveNumber}.`;
-          rFrag.appendChild(numSpan);
-
-          for (const nd of [wNode, bNode]) {
-            if (!nd) continue;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'r-move' + (nd.parent.children.length > 1 ? ' has-var' : '');
-            btn.dataset.nid = nd.id;
-            btn.dataset.ply = nd.ply;
-            btn.textContent = nd.san + nd.nag;
-            btn.addEventListener('click', () => goToNode(nd));
-            rFrag.appendChild(btn);
-          }
-
-          // Sheet
           const sNum = document.createElement('div');
           sNum.className = 'sheet-num';
           sNum.textContent = `${wNode.moveNumber}.`;
@@ -3124,24 +3041,11 @@
             }
           }
         }
-        el.moveRibbon.appendChild(rFrag);
         el.moveSheet.appendChild(sheetGrid);
       }
 
-      function updateMoveHighlight() {
+      function updateMoveSheetHighlight() {
         const curId = state.currentNode ? state.currentNode.id : -1;
-        const curPly = state.currentNode ? state.currentNode.ply : 0;
-        let actBtn = null;
-        el.moveRibbon.querySelectorAll('.r-move').forEach(b => {
-          const isA = parseInt(b.dataset.nid, 10) === curId;
-          b.classList.toggle('active', isA);
-          if (isA) actBtn = b;
-        });
-        if (actBtn) {
-          const left = actBtn.offsetLeft - el.moveRibbon.clientWidth / 2 + actBtn.clientWidth / 2;
-          el.moveRibbon.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
-        } else if (curPly === 0) el.moveRibbon.scrollTo({ left: 0, behavior: 'smooth' });
-
         el.moveSheet.querySelectorAll('.sheet-btn, .sheet-var-btn').forEach(b => {
           b.classList.toggle('active', parseInt(b.dataset.nid, 10) === curId);
         });
@@ -3302,7 +3206,7 @@
         state.mainline = getMainline(state.tree.root);
         state.currentNode = null;
         renderHeader(game);
-        renderMoveRibbonAndSheet();
+        renderMoveSheet();
         renderVirtualList();
         goToNode(state.tree.root, false);
         if (updateHash) updateUrlHash();
@@ -3447,7 +3351,7 @@
         if (e.changedTouches.length !== 1) return;
         const now = performance.now();
         const target = e.target;
-        const interactive = target.closest('button, input, textarea, select, a, [role="slider"], .move-ribbon, .scrubber-wrap, .modal-backdrop');
+        const interactive = target.closest('button, input, textarea, select, a, [role="slider"], .scrubber-wrap, .modal-backdrop');
         if (!interactive && lastTouchEnd && now - lastTouchEnd < 350) e.preventDefault();
         lastTouchEnd = now;
       }, { passive: false });
@@ -3468,47 +3372,11 @@
         if (!start || e.pointerType !== 'touch' || !e.isPrimary) return;
         if (Math.abs(e.clientX - start.x) >= 14 || Math.abs(e.clientY - start.y) >= 14) return;
         if (e.target.closest('.board-frame')) return;
-        const ignoredTargets = 'button, input, textarea, select, a, [role="slider"], .move-ribbon, .scrubber-wrap, .modal-backdrop';
+        const ignoredTargets = 'button, input, textarea, select, a, [role="slider"], .scrubber-wrap, .modal-backdrop';
         if (start.target.closest(ignoredTargets) || e.target.closest(ignoredTargets)) return;
         navigateFromScreen(e.clientX);
       });
       document.body.addEventListener('pointercancel', () => { screenTouchStart = null; });
-
-      // Keep the move ribbon scrollable when the phone layout disables Safari gestures.
-      let ribbonTouchStart = null;
-      let suppressRibbonClick = false;
-      el.moveRibbon.addEventListener('touchstart', e => {
-        if (e.touches.length !== 1) return;
-        ribbonTouchStart = {
-          x: e.touches[0].clientX,
-          y: e.touches[0].clientY,
-          scrollLeft: el.moveRibbon.scrollLeft,
-          moved: false
-        };
-      }, { passive: true });
-      el.moveRibbon.addEventListener('touchmove', e => {
-        if (!ribbonTouchStart || e.touches.length !== 1) return;
-        const dx = e.touches[0].clientX - ribbonTouchStart.x;
-        const dy = e.touches[0].clientY - ribbonTouchStart.y;
-        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
-          ribbonTouchStart.moved = true;
-          el.moveRibbon.scrollLeft = ribbonTouchStart.scrollLeft - dx;
-        }
-      }, { passive: true });
-      el.moveRibbon.addEventListener('touchend', () => {
-        if (ribbonTouchStart && ribbonTouchStart.moved) {
-          suppressRibbonClick = true;
-          setTimeout(() => { suppressRibbonClick = false; }, 400);
-        }
-        ribbonTouchStart = null;
-      }, { passive: true });
-      el.moveRibbon.addEventListener('touchcancel', () => { ribbonTouchStart = null; }, { passive: true });
-      el.moveRibbon.addEventListener('click', e => {
-        if (!suppressRibbonClick) return;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        suppressRibbonClick = false;
-      }, true);
 
       el.boardFrame.addEventListener('contextmenu', e => e.preventDefault());
 
