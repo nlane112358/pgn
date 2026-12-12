@@ -911,7 +911,7 @@
         padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
           max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
       }
-      .stage { gap: 5px; }
+      .stage { gap: 5px; touch-action: none; }
       .top-link { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; font-size: 12px; }
       .top-link .kbd { display: none; }
       .ext-ranks { left: -10px; }
@@ -3473,6 +3473,42 @@
         navigateFromScreen(e.clientX);
       });
       document.body.addEventListener('pointercancel', () => { screenTouchStart = null; });
+
+      // Keep the move ribbon scrollable when the phone layout disables Safari gestures.
+      let ribbonTouchStart = null;
+      let suppressRibbonClick = false;
+      el.moveRibbon.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1) return;
+        ribbonTouchStart = {
+          x: e.touches[0].clientX,
+          y: e.touches[0].clientY,
+          scrollLeft: el.moveRibbon.scrollLeft,
+          moved: false
+        };
+      }, { passive: true });
+      el.moveRibbon.addEventListener('touchmove', e => {
+        if (!ribbonTouchStart || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - ribbonTouchStart.x;
+        const dy = e.touches[0].clientY - ribbonTouchStart.y;
+        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+          ribbonTouchStart.moved = true;
+          el.moveRibbon.scrollLeft = ribbonTouchStart.scrollLeft - dx;
+        }
+      }, { passive: true });
+      el.moveRibbon.addEventListener('touchend', () => {
+        if (ribbonTouchStart && ribbonTouchStart.moved) {
+          suppressRibbonClick = true;
+          setTimeout(() => { suppressRibbonClick = false; }, 400);
+        }
+        ribbonTouchStart = null;
+      }, { passive: true });
+      el.moveRibbon.addEventListener('touchcancel', () => { ribbonTouchStart = null; }, { passive: true });
+      el.moveRibbon.addEventListener('click', e => {
+        if (!suppressRibbonClick) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        suppressRibbonClick = false;
+      }, true);
 
       el.boardFrame.addEventListener('contextmenu', e => e.preventDefault());
 
