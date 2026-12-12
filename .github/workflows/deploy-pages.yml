@@ -7,7 +7,7 @@ on:
     paths:
       - index.html
       - zurich1953.pgn
-      - pgnmentor/events/**
+      - events/**
       - .github/workflows/deploy-pages.yml
   workflow_dispatch:
 
@@ -38,7 +38,7 @@ jobs:
           mkdir -p _site/pgnmentor
           cp index.html _site/index.html
           cp zurich1953.pgn _site/zurich1953.pgn
-          cp -R pgnmentor/events _site/pgnmentor/events
+          cp -R events _site/pgnmentor/events
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
