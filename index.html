@@ -1190,8 +1190,8 @@
         </div>
         <div id="tournamentList" class="tournament-list"></div>
         <div class="tournament-footer">
-          <span id="tournamentFolderStatus" class="tournament-folder-note">Hosted pages load events directly. From a local file, choose zurich1953.pgn or select the pgnmentor/events folder.</span>
-          <button id="btnPickTournamentFolder" type="button" class="btn-outline">choose events folder</button>
+          <span id="tournamentFolderStatus" class="tournament-folder-note">Zurich Candidates 1953 loads automatically on the hosted page. Choose a PGN folder to add local files.</span>
+          <button id="btnPickTournamentFolder" type="button" class="btn-outline">choose PGN folder</button>
         </div>
       </div>
 
@@ -2760,12 +2760,7 @@
   "Zurich2015.pgn"
 ];
       const AVAILABLE_TOURNAMENTS = [
-        { label: 'Zurich Candidates 1953', file: 'zurich1953.pgn', url: './zurich1953.pgn' },
-        ...EVENT_PGN_FILES.map(file => ({
-          label: formatTournamentLabel(file),
-          file,
-          url: './pgnmentor/events/' + encodeURIComponent(file)
-        }))
+        { label: 'Zurich Candidates 1953', file: 'zurich1953.pgn', url: './zurich1953.pgn' }
       ].sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' }));
 
       // Authentic Zurich 1953 15-player table reference
@@ -3659,8 +3654,8 @@
         el.tournamentFolderStatus.textContent = locallyAvailable
           ? locallyAvailable + ' PGN files ready from the selected folder.'
           : location.protocol === 'file:'
-            ? 'Opened as a local file. Use the hosted HTTPS version to load tournament PGNs automatically.'
-            : 'Events load from the hosted site. If one fails, choose the pgnmentor/events folder.';
+            ? 'Opened as a local file. Use the hosted HTTPS version to load Zurich Candidates 1953 automatically.'
+            : 'Zurich Candidates 1953 loads automatically from the hosted site. Choose a PGN folder to add local files.';
         if (!matches.length) {
           el.tournamentList.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted);">no matching tournaments</div>';
           return;
@@ -3706,7 +3701,7 @@
           showToast('loaded ' + tournament.label + ' · ' + games.length + ' games');
         } catch (error) {
           const reason = error && error.message ? error.message : 'unknown error';
-          el.tournamentFolderStatus.textContent = 'Could not load ' + tournament.file + ' (' + reason + '). Choose the pgnmentor/events folder or check that the site includes this file.';
+          el.tournamentFolderStatus.textContent = 'Could not load ' + tournament.file + ' (' + reason + '). Check that the site includes this file or choose a local PGN folder.';
           console.error('Tournament load failed:', tournament.file, error);
           showToast('could not load ' + tournament.label);
         }
@@ -4219,7 +4214,7 @@
           if (state.localTournamentFiles.has(pendingTournament.file.toLowerCase())) {
             loadTournament(pendingTournament);
           } else {
-            el.tournamentFolderStatus.textContent = 'The selected folder does not contain ' + pendingTournament.file + '. Choose the pgnmentor/events folder.';
+            el.tournamentFolderStatus.textContent = 'The selected folder does not contain ' + pendingTournament.file + '. Choose a PGN folder that contains it.';
             showToast('tournament file not found in folder');
           }
           e.target.value = '';
@@ -4343,8 +4338,8 @@
       // =======================================================================
       window.onload = function () {
         if (location.protocol === 'file:') {
-          el.tournamentFolderStatus.textContent = 'Opened as a local file. Open the hosted HTTPS version to load tournament PGNs automatically.';
-          showToast('open the hosted HTTPS version to load tournaments automatically');
+          el.tournamentFolderStatus.textContent = 'Opened as a local file. Open the hosted HTTPS version to load Zurich Candidates 1953 automatically.';
+          showToast('open the hosted HTTPS version to load Zurich Candidates 1953 automatically');
           return;
         }
 
