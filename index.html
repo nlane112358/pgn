@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>pgn archive — chess study instrument</title>
 
   <!-- Inline SVG Fiducial Favicon -->
@@ -37,8 +37,6 @@
       --overlay-bg: rgba(255, 255, 255, 0.90);
       --scrollbar-thumb: rgba(10, 10, 10, 0.16);
       --scrollbar-thumb-hover: rgba(10, 10, 10, 0.36);
-      --eval-track: #E5E5E3;
-      --draw-bar: #B5B5B5;
       --vermilion: #E12D1B;
       --cobalt: #1D5AD6;
       --font-mono: 'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
@@ -65,8 +63,6 @@
       --overlay-bg: rgba(17, 18, 17, 0.92);
       --scrollbar-thumb: rgba(233, 231, 223, 0.36);
       --scrollbar-thumb-hover: rgba(233, 231, 223, 0.58);
-      --eval-track: #555950;
-      --draw-bar: #73776F;
       --vermilion: #FF8A76;
       --cobalt: #8BB3FF;
     }
@@ -117,7 +113,7 @@
       border-radius: 0;
     }
 
-    button { cursor: pointer; }
+    button { cursor: pointer; touch-action: manipulation; }
 
     button:focus-visible,
     input:focus-visible,
@@ -256,7 +252,7 @@
 
     .mat-delta { color: var(--ink); font-weight: 500; }
 
-    /* 3. Board Assembly + Fiducials + External Coords + Eval Bar */
+    /* 3. Board Assembly + Fiducials + External Coords */
     .board-assembly {
       position: relative;
       width: 100%;
@@ -268,30 +264,6 @@
     .board-outer {
       position: relative;
       width: 100%;
-    }
-
-    /* Hidden-by-default 2px left-edge monochrome eval bar */
-    .eval-bar-wrap {
-      position: absolute;
-      left: -18px;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: var(--eval-track);
-      display: none;
-      overflow: hidden;
-    }
-    .eval-bar-wrap.visible { display: block; }
-    .eval-bar-fill {
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      height: 50%;
-      background: var(--ink);
-      transition: height 220ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .eval-bar-wrap.flipped .eval-bar-fill {
-      bottom: auto;
-      top: 0;
     }
 
     /* External micro coordinates */
@@ -428,7 +400,7 @@
       display: block;
     }
 
-    /* 4. 1px Hairline Scrubber / 26px Eval Sparkline */
+    /* 4. 1px Hairline Scrubber */
     .scrubber-wrap {
       position: relative;
       width: 100%;
@@ -446,21 +418,11 @@
       transition: height 180ms ease;
     }
 
-    .scrubber-hit.sparkline-mode {
-      height: 26px;
-      border-top: 1px solid var(--hairline);
-      border-bottom: 1px solid var(--hairline);
-    }
-
     .scrubber-track {
       position: relative;
       width: 100%;
       height: 1px;
       background: var(--hairline);
-    }
-
-    .scrubber-hit.sparkline-mode .scrubber-track {
-      display: none;
     }
 
     .scrubber-fill {
@@ -479,16 +441,6 @@
       background: var(--vermilion);
       transform: translateX(-1.5px);
       left: 0%;
-    }
-
-    .sparkline-svg {
-      display: none;
-      width: 100%;
-      height: 100%;
-    }
-
-    .scrubber-hit.sparkline-mode .sparkline-svg {
-      display: block;
     }
 
     /* 5. Quiet Marginalia & Move Ribbon */
@@ -524,20 +476,6 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .engine-line {
-      color: var(--ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: none;
-    }
-    .engine-line.visible { display: inline-flex; align-items: baseline; gap: 6px; }
-    .engine-pv {
-      color: var(--muted);
-      font-size: 10px;
-      border-bottom: 1px dotted var(--faint);
     }
 
     .var-chips {
@@ -582,6 +520,8 @@
       padding: 4px 0;
       font-size: 11px;
       min-height: 25px;
+      touch-action: pan-x;
+      -webkit-overflow-scrolling: touch;
     }
     .move-ribbon::-webkit-scrollbar { display: none; }
 
@@ -653,6 +593,7 @@
     .sheet-var-btn { color: var(--ink); font-size: 10px; padding: 0 3px; }
     .sheet-var-btn:hover { background: rgba(29, 90, 214, 0.08); }
     .sheet-var-btn.active { color: var(--ink); font-weight: 500; }
+    .move-sheet-toggle { display: none; }
 
     /* 6. Quiet Bottom Control Bar */
     .control-bar {
@@ -681,12 +622,11 @@
     }
     .ctrl-btn:hover:not(:disabled),
     .ctrl-btn.active { color: var(--ink); }
-    .ctrl-btn.playing,
-    .ctrl-btn.eval-on { color: var(--ink); }
+    .ctrl-btn.playing { color: var(--ink); }
     .ctrl-btn:disabled { opacity: 1; cursor: default; }
 
     /* =====================================================================
-       CENTERED MODAL: ARCHIVE (VIRTUALIZED), CROSSTABLE, BOOK, LOAD
+       CENTERED MODAL: ARCHIVE (VIRTUALIZED), TOURNAMENTS, LOAD
     ===================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -881,60 +821,6 @@
     }
     .dot-vermilion { width: 4px; height: 4px; background: var(--vermilion); display: inline-block; }
 
-    /* Crosstable */
-    .cross-wrap { flex: 1; overflow: auto; padding: 12px 14px; }
-    .cross-caption {
-      font-size: 10px;
-      color: var(--muted);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .cross-table { width: 100%; border-collapse: collapse; font-size: 10px; }
-    .cross-table th, .cross-table td {
-      border: 1px solid var(--ink-10);
-      padding: 3px 4px;
-      text-align: center;
-      white-space: nowrap;
-    }
-    .cross-table th { font-weight: 500; background: var(--surface); color: var(--muted); }
-    .cross-table td.p-name { text-align: left; padding: 3px 6px; color: var(--ink); text-transform: lowercase; }
-    .cross-table td.p-pts { font-weight: 500; color: var(--ink); background: var(--surface); }
-    .cross-table td.diag { background: var(--ink-04); color: var(--faint); }
-    .cross-cell-btn { position: relative; width: 100%; height: 100%; font-size: 9.5px; padding: 1px 2px; color: var(--ink); font-weight: 500; }
-    .cross-cell-btn:hover { background: var(--surface); }
-    .cross-cell-btn::after { content: ''; position: absolute; top: 1px; right: 1px; width: 3px; height: 3px; background: var(--vermilion); }
-    .cross-cell-ref { color: var(--faint); font-size: 9.5px; }
-
-    /* Opening Book */
-    .book-wrap { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
-    .book-head { font-size: 10px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .book-row {
-      display: grid;
-      grid-template-columns: 64px 56px 1fr 90px;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 8px;
-      border-bottom: 1px solid var(--ink-06);
-      font-size: 11px;
-    }
-    .book-row:hover { background: var(--surface); }
-    .book-san { font-weight: 500; text-align: left; }
-    .book-cnt { color: var(--muted); font-size: 10px; text-align: right; }
-    .book-bar {
-      height: 6px;
-      width: 100%;
-      display: flex;
-      background: var(--surface);
-      overflow: hidden;
-    }
-    .bar-w { background: var(--ink); height: 100%; }
-    .bar-d { background: var(--draw-bar); height: 100%; }
-    .bar-b { background: #E12D1B; height: 100%; }
-    .book-pct { font-size: 9.5px; color: var(--muted); text-align: right; }
-
     /* Load PGN */
     .load-pane-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
     .pgn-textarea {
@@ -950,6 +836,7 @@
     .btn-outline:hover { border-color: var(--ink); }
     .btn-solid { background: var(--ink); color: var(--bg); padding: 5px 12px; font-size: 10.5px; }
     .btn-solid:hover { opacity: 0.86; }
+    .btn-outline, .btn-solid { min-height: 36px; }
 
     /* Overlays, Fiducial Hint & Toast */
     .drop-overlay {
@@ -1018,12 +905,58 @@
 
     @media (max-width: 560px) {
       :root {
-        --board-size: min(calc(100dvh - 235px), calc(100vw - 36px), 460px);
+        --board-size: min(max(calc(100dvh - 270px), 170px), calc(100vw - 44px), 460px);
       }
-      body { padding: 8px 14px; }
-      .ctrl-group { gap: 5px; }
-      .eval-bar-wrap { left: -14px; }
+      body {
+        padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+          max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      }
+      .stage { gap: 5px; }
+      .top-link { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; font-size: 12px; }
+      .top-link .kbd { display: none; }
       .ext-ranks { left: -10px; }
+      .scrubber-hit { height: 28px; }
+      .marginalia { min-height: 40px; align-items: center; }
+      .move-sheet-toggle { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 4px 8px; border: 1px solid var(--hairline); font-size: 11px; flex-shrink: 0; }
+      .sheet-grid { gap: 4px 8px; }
+      .sheet-btn, .sheet-var-btn { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 6px; font-size: 12px; }
+      .var-chip, .var-return { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 6px; font-size: 11px; }
+      .move-ribbon { min-height: 36px; padding: 2px 0; }
+      .r-move { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 32px; font-size: 12px; }
+      .control-bar { flex-wrap: wrap; justify-content: center; gap: 2px 12px; padding-bottom: 2px; }
+      .ctrl-group { gap: 4px; flex-wrap: nowrap; }
+      .ctrl-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; min-height: 40px; padding: 4px; font-size: 12px; }
+      .modal-backdrop { padding: 0; }
+      .modal-box { width: 100%; height: 100%; max-height: 100dvh; border: 0; padding-bottom: env(safe-area-inset-bottom); }
+      .modal-head { align-items: flex-start; padding: 6px 10px; }
+      .modal-tabs { flex-wrap: wrap; gap: 4px 12px; }
+      .modal-tab { display: inline-flex; align-items: center; min-height: 40px; font-size: 12px; }
+      .modal-close { display: inline-grid; place-items: center; min-width: 40px; min-height: 40px; font-size: 22px; }
+      .search-strip { padding: 8px 12px; gap: 8px; }
+      .search-input { flex-basis: 100%; min-width: 0; font-size: 16px; }
+      .event-select { max-width: 140px; min-height: 36px; font-size: 12px; }
+      .filter-btn { min-height: 36px; padding: 4px 8px; font-size: 11px; }
+      .tournament-toolbar, .tournament-footer { padding-left: 12px; padding-right: 12px; }
+      .tournament-search { font-size: 16px; }
+      .tournament-footer { align-items: stretch; flex-direction: column; }
+      .tournament-footer .btn-outline { min-height: 40px; }
+      .game-row { height: 46px; padding: 6px 12px; }
+      .load-pane-body { padding: 12px; }
+      .pgn-textarea { font-size: 16px; }
+      .load-footer { align-items: stretch; flex-direction: column; }
+      .load-footer > div { width: 100%; }
+      .load-footer .btn-outline, .load-footer .btn-solid { min-height: 40px; }
+      #fiducial-hint { right: max(6px, env(safe-area-inset-right)); bottom: max(6px, env(safe-area-inset-bottom)); width: 40px; height: 40px; }
+    }
+
+    @media (pointer: coarse) {
+      #fiducial-hint, #shortcut-bar { display: none; }
+    }
+
+    @media (max-height: 640px) and (max-width: 900px) {
+      :root { --board-size: min(max(calc(100dvh - 240px), 150px), calc(100vw - 44px), 460px); }
+      body { justify-content: flex-start; overflow-y: auto; }
+      .stage { height: auto; max-height: none; min-height: calc(100dvh - 16px); justify-content: flex-start; }
     }
   </style>
   <script>
@@ -1052,8 +985,6 @@
       <div class="top-row">
         <h1 id="matchTitle" class="match-title">loading archive…</h1>
         <div class="top-actions">
-          <button id="btnBook" type="button" class="top-link" title="Archive opening book (O)">book</button>
-          <button id="btnCrosstable" type="button" class="top-link" title="Tournament crosstable (C)">crosstable</button>
           <button id="btnOpenArchive" type="button" class="top-link" title="Archive index (⌘K)">
             <span id="archiveCountLabel">archive (0)</span><span class="kbd">⌘k</span>
           </button>
@@ -1074,9 +1005,6 @@
     <!-- 3. Board Assembly -->
     <section class="board-assembly" aria-label="Chessboard">
       <div class="board-outer">
-        <div id="evalBarWrap" class="eval-bar-wrap" aria-hidden="true">
-          <div id="evalBarFill" class="eval-bar-fill"></div>
-        </div>
         <div id="extRanks" class="ext-ranks" aria-hidden="true"></div>
 
         <!-- 7px '+' Fiducial Corner Ticks -->
@@ -1085,7 +1013,7 @@
         <svg class="fid-corner fid-bl" viewBox="0 0 7 7" aria-hidden="true"><path d="M3.5 0v7M0 3.5h7" stroke="#0A0A0A" stroke-width="1"/></svg>
         <svg class="fid-corner fid-br" viewBox="0 0 7 7" aria-hidden="true"><path d="M3.5 0v7M0 3.5h7" stroke="#0A0A0A" stroke-width="1"/></svg>
 
-        <div id="boardFrame" class="board-frame" title="Click left/right to step · Right-click a square to highlight">
+        <div id="boardFrame" class="board-frame" title="Tap left or right side, or swipe, to step through the game">
           <div id="boardGrid" class="board-grid" role="img" aria-label="Chess position"></div>
           <svg id="vectorLayer" class="vector-layer" viewBox="0 0 800 800" aria-hidden="true"></svg>
           <div id="pieceLayer" class="piece-layer" aria-hidden="true"></div>
@@ -1093,14 +1021,13 @@
       </div>
       <div id="extFiles" class="ext-files" aria-hidden="true"></div>
 
-      <!-- 4. 1px Hairline Scrubber / 26px Eval Sparkline -->
+      <!-- 4. 1px Hairline Scrubber -->
       <div class="scrubber-wrap">
         <div id="scrubberHit" class="scrubber-hit" role="slider" aria-label="Game progress" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" tabindex="0">
           <div class="scrubber-track">
             <div id="scrubberFill" class="scrubber-fill"></div>
             <div id="scrubberTip" class="scrubber-tip"></div>
           </div>
-          <svg id="sparklineSvg" class="sparkline-svg" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"></svg>
         </div>
       </div>
     </section>
@@ -1120,9 +1047,9 @@
 
       <div class="marginalia">
         <div class="marginalia-left">
-          <span id="engineLine" class="engine-line"></span>
           <span id="marginaliaText" class="marginalia-text"></span>
         </div>
+        <button id="btnMoveSheet" type="button" class="move-sheet-toggle" aria-label="Show full move list" aria-expanded="false" aria-controls="moveSheet">moves</button>
         <div id="varChips" class="var-chips"></div>
       </div>
 
@@ -1132,33 +1059,28 @@
     <!-- 7. Quiet Bottom Controls -->
     <nav class="control-bar" aria-label="Playback and tools">
       <div class="ctrl-group">
-        <button id="btnFirst" type="button" class="ctrl-btn" title="First move (↑)">|&lt;</button>
-        <button id="btnPrev" type="button" class="ctrl-btn" title="Previous move (←)">&lt;</button>
-        <button id="btnPlay" type="button" class="ctrl-btn" title="Auto-play (Space)">play</button>
-        <button id="btnNext" type="button" class="ctrl-btn" title="Next move (→)">&gt;</button>
-        <button id="btnLast" type="button" class="ctrl-btn" title="Last move (↓)">&gt;|</button>
+        <button id="btnFirst" type="button" class="ctrl-btn" title="First move (↑)" aria-label="Go to first move">|&lt;</button>
+        <button id="btnPrev" type="button" class="ctrl-btn" title="Previous move (←)" aria-label="Previous move">&lt;</button>
+        <button id="btnPlay" type="button" class="ctrl-btn" title="Auto-play (Space)" aria-label="Play game moves">play</button>
+        <button id="btnNext" type="button" class="ctrl-btn" title="Next move (→)" aria-label="Next move">&gt;</button>
+        <button id="btnLast" type="button" class="ctrl-btn" title="Last move (↓)" aria-label="Go to last move">&gt;|</button>
       </div>
       <div class="ctrl-group">
         <button id="btnFlip" type="button" class="ctrl-btn" title="Flip board (F)">flip</button>
         <button id="btnTheme" type="button" class="ctrl-btn" title="Switch to dark mode" aria-pressed="false">dark</button>
-        <button id="btnEval" type="button" class="ctrl-btn" title="Toggle engine eval (E)">eval</button>
-        <button id="btnFen" type="button" class="ctrl-btn" title="Copy FEN">fen</button>
-        <button id="btnSvg" type="button" class="ctrl-btn" title="Export SVG diagram">svg</button>
         <button id="btnPgn" type="button" class="ctrl-btn" title="Copy/Export PGN">pgn</button>
       </div>
     </nav>
 
   </main>
 
-  <!-- Centered ⌘K Modal (Archive / Crosstable / Book / Load) -->
+  <!-- Archive navigation and PGN loading -->
   <div id="archiveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Archive navigation">
     <div class="modal-box">
       <div class="modal-head">
         <div class="modal-tabs" role="tablist">
           <button id="tabGames" type="button" class="modal-tab active" role="tab" aria-selected="true">archive</button>
           <button id="tabTournaments" type="button" class="modal-tab" role="tab" aria-selected="false">tournaments</button>
-          <button id="tabCross" type="button" class="modal-tab" role="tab" aria-selected="false">crosstable</button>
-          <button id="tabBook" type="button" class="modal-tab" role="tab" aria-selected="false">book</button>
           <button id="tabLoad" type="button" class="modal-tab" role="tab" aria-selected="false">load pgn</button>
         </div>
         <button id="btnCloseModal" type="button" class="modal-close" aria-label="Close">×</button>
@@ -1195,17 +1117,7 @@
         </div>
       </div>
 
-      <!-- Pane 2: Dynamic Crosstable -->
-      <div id="paneCross" class="modal-pane">
-        <div id="crossWrap" class="cross-wrap"></div>
-      </div>
-
-      <!-- Pane 3: Archive Opening Book -->
-      <div id="paneBook" class="modal-pane">
-        <div id="bookWrap" class="book-wrap"></div>
-      </div>
-
-      <!-- Pane 4: Load PGN / Folder -->
+      <!-- Pane 2: Load PGN / Folder -->
       <div id="paneLoad" class="modal-pane">
         <div class="load-pane-body">
           <textarea id="pasteTextarea" class="pgn-textarea" placeholder='[Event "Zurich Candidates"]&#10;[White "Smyslov, Vassily"]&#10;[Black "Reshevsky, Samuel"]&#10;[Result "1/2-1/2"]&#10;&#10;1. e4 e5 ...'></textarea>
@@ -1229,7 +1141,7 @@
     </svg>
   </button>
   <div id="shortcut-bar" role="status" aria-live="polite">
-    ←/→ step · r-click square highlight · ⌘K archive · O book · C table · E eval · F flip · M audio
+    ←/→ step · ⌘K archive · F flip · M audio
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -1713,38 +1625,6 @@
           cur = cur.parent;
         }
         return true;
-      }
-
-      function getPathSans(node) {
-        const sans = [];
-        let cur = node;
-        while (cur && cur.parent) {
-          sans.push(cur.san.replace(/[+#!?]+$/g, ''));
-          cur = cur.parent;
-        }
-        return sans.reverse();
-      }
-
-      // Fast opening prefix extractor for raw movetext (no full chess.js needed!)
-      function extractOpeningPrefix(movetext, maxPlies = 16) {
-        const out = [];
-        let i = 0, n = movetext.length, depth = 0;
-        while (i < n && out.length < maxPlies) {
-          const ch = movetext[i];
-          if (ch === '{') { while (i < n && movetext[i] !== '}') i++; i++; continue; }
-          if (ch === ';') { while (i < n && movetext[i] !== '\n') i++; continue; }
-          if (ch === '(') { depth++; i++; continue; }
-          if (ch === ')') { depth = Math.max(0, depth - 1); i++; continue; }
-          if (depth > 0 || /\s/.test(ch)) { i++; continue; }
-          let j = i;
-          while (j < n && !/[\s{}();]/.test(movetext[j])) j++;
-          const w = movetext.slice(i, j);
-          i = j;
-          if (/^(1-0|0-1|1\/2-1\/2|\*)$/.test(w) || /^\$/.test(w) || /^\d+\.+$/.test(w)) continue;
-          const clean = w.replace(/^\d+\.+/, '').replace(/[+#!?]+$/g, '');
-          if (clean) out.push(clean);
-        }
-        return out;
       }
 
       // =======================================================================
@@ -2763,15 +2643,6 @@
         { label: 'Zurich Candidates 1953', file: 'zurich1953.pgn', url: './zurich1953.pgn' }
       ].sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' }));
 
-      // Authentic Zurich 1953 15-player table reference
-      const ZURICH_PLAYERS = [
-        { name: 'Smyslov', pts: '18' }, { name: 'Bronstein', pts: '16' }, { name: 'Keres', pts: '16' },
-        { name: 'Reshevsky', pts: '16' }, { name: 'Petrosian', pts: '15' }, { name: 'Geller', pts: '14½' },
-        { name: 'Najdorf', pts: '14½' }, { name: 'Kotov', pts: '14' }, { name: 'Taimanov', pts: '14' },
-        { name: 'Averbakh', pts: '13½' }, { name: 'Boleslavsky', pts: '13½' }, { name: 'Szabo', pts: '13' },
-        { name: 'Gligoric', pts: '12½' }, { name: 'Euwe', pts: '11½' }, { name: 'Stahlberg', pts: '8' }
-      ];
-
       // =======================================================================
       // 5. ARCHITECTURAL MONOCHROME STAUNTON INLINE SVG PIECES
       // =======================================================================
@@ -2791,186 +2662,7 @@
       };
 
       // =======================================================================
-      // 6. INLINE BLOB WEB WORKER CHESS ENGINE (ALPHA-BETA + QUIESCENCE + PV)
-      // =======================================================================
-      function createEvalWorker() {
-        const code = `
-          const FILES = 'abcdefgh';
-          const VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
-          const PST = {
-            p: [0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
-            n: [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
-            b: [-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10, -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10, -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
-            r: [0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 0,0,0,5,5,0,0,0],
-            q: [-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5, -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
-            k: [-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10, 20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20]
-          };
-          function sqToIdx(s){ return (8-parseInt(s[1],10))*8+FILES.indexOf(s[0]); }
-          function idxToSq(i){ return FILES[i&7]+(8-(i>>3)); }
-          function parseFen(fen){
-            const p = fen.split(' ');
-            const b = new Array(64).fill(null);
-            const rows = p[0].split('/');
-            for(let r=0;r<8;r++){
-              let f=0;
-              for(const c of rows[r]){
-                if(c>='1'&&c<='8') f+=parseInt(c,10);
-                else { b[r*8+f]=(c===c.toUpperCase()?'w':'b')+c.toLowerCase(); f++; }
-              }
-            }
-            return { b, t: p[1]==='b'?'b':'w', ep: p[3]==='-'?-1:sqToIdx(p[3]) };
-          }
-          function attacked(b, sq, by){
-            const r=sq>>3, f=sq&7, pr=by==='w'?r+1:r-1;
-            if(pr>=0&&pr<8){ if(f>0&&b[pr*8+f-1]===by+'p') return true; if(f<7&&b[pr*8+f+1]===by+'p') return true; }
-            for(const [dr,df] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){ const nr=r+dr,nf=f+df; if(nr>=0&&nr<8&&nf>=0&&nf<8&&b[nr*8+nf]===by+'n') return true; }
-            for(let dr=-1;dr<=1;dr++) for(let df=-1;df<=1;df++){ if(!dr&&!df) continue; const nr=r+dr,nf=f+df; if(nr>=0&&nr<8&&nf>=0&&nf<8&&b[nr*8+nf]===by+'k') return true; }
-            for(const [dr,df] of [[-1,0],[1,0],[0,-1],[0,1]]){ let nr=r+dr,nf=f+df; while(nr>=0&&nr<8&&nf>=0&&nf<8){ const p=b[nr*8+nf]; if(p){ if(p[0]===by&&(p[1]==='r'||p[1]==='q')) return true; break; } nr+=dr;nf+=df; } }
-            for(const [dr,df] of [[-1,-1],[-1,1],[1,-1],[1,1]]){ let nr=r+dr,nf=f+df; while(nr>=0&&nr<8&&nf>=0&&nf<8){ const p=b[nr*8+nf]; if(p){ if(p[0]===by&&(p[1]==='b'||p[1]==='q')) return true; break; } nr+=dr;nf+=df; } }
-            return false;
-          }
-          function findK(b, col){ const t=col+'k'; for(let i=0;i<64;i++) if(b[i]===t) return i; return -1; }
-          function genMoves(st, capsOnly){
-            const m=[], us=st.t, th=us==='w'?'b':'w', dir=us==='w'?-1:1, sr=us==='w'?6:1, pr=us==='w'?0:7, b=st.b;
-            for(let i=0;i<64;i++){
-              const p=b[i]; if(!p||p[0]!==us) continue;
-              const tp=p[1], r=i>>3, f=i&7;
-              if(tp==='p'){
-                const r1=r+dir;
-                if(!capsOnly && r1>=0 && r1<8 && !b[r1*8+f]){
-                  if(r1===pr) m.push({from:i,to:r1*8+f,p:'p',pr:'q'});
-                  else { m.push({from:i,to:r1*8+f,p:'p'}); if(r===sr && !b[(r+dir*2)*8+f]) m.push({from:i,to:(r+dir*2)*8+f,p:'p',dbl:1}); }
-                }
-                for(const df of [-1,1]){
-                  const nf=f+df; if(nf<0||nf>7||r1<0||r1>7) continue;
-                  const to=r1*8+nf, tg=b[to];
-                  if(tg&&tg[0]===th) m.push({from:i,to,p:'p',cap:tg[1],pr:r1===pr?'q':null});
-                  else if(to===st.ep) m.push({from:i,to,p:'p',cap:'p',ep:1});
-                }
-              } else if(tp==='n'){
-                for(const [dr,df] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){
-                  const nr=r+dr,nf=f+df; if(nr<0||nr>7||nf<0||nf>7) continue;
-                  const to=nr*8+nf, tg=b[to];
-                  if(!tg){ if(!capsOnly) m.push({from:i,to,p:'n'}); } else if(tg[0]===th) m.push({from:i,to,p:'n',cap:tg[1]});
-                }
-              } else if(tp==='b'||tp==='r'||tp==='q'){
-                const dirs=tp==='b'?[[-1,-1],[-1,1],[1,-1],[1,1]]:tp==='r'?[[-1,0],[1,0],[0,-1],[0,1]]:[[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]];
-                for(const [dr,df] of dirs){
-                  let nr=r+dr,nf=f+df;
-                  while(nr>=0&&nr<8&&nf>=0&&nf<8){
-                    const to=nr*8+nf, tg=b[to];
-                    if(!tg){ if(!capsOnly) m.push({from:i,to,p:tp}); } else { if(tg[0]===th) m.push({from:i,to,p:tp,cap:tg[1]}); break; }
-                    nr+=dr;nf+=df;
-                  }
-                }
-              } else if(tp==='k'){
-                for(let dr=-1;dr<=1;dr++) for(let df=-1;df<=1;df++){
-                  if(!dr&&!df) continue;
-                  const nr=r+dr,nf=f+df; if(nr<0||nr>7||nf<0||nf>7) continue;
-                  const to=nr*8+nf, tg=b[to];
-                  if(!tg){ if(!capsOnly) m.push({from:i,to,p:'k'}); } else if(tg[0]===th) m.push({from:i,to,p:'k',cap:tg[1]});
-                }
-              }
-            }
-            const legal=[];
-            for(const mv of m){
-              const nb=b.slice();
-              nb[mv.from]=null;
-              if(mv.ep) nb[us==='w'?mv.to+8:mv.to-8]=null;
-              nb[mv.to]=mv.pr?(us+mv.pr):(us+mv.p);
-              if(!attacked(nb, findK(nb, us), th)) legal.push({mv, nb});
-            }
-            return legal;
-          }
-          function evaluate(b){
-            let s=0;
-            for(let i=0;i<64;i++){
-              const p=b[i]; if(!p) continue;
-              const tp=p[1], idx=p[0]==='w'?i:((7-(i>>3))*8+(i&7));
-              const v=VAL[tp]+PST[tp][idx];
-              s += p[0]==='w' ? v : -v;
-            }
-            return s;
-          }
-          function order(list){
-            list.sort((a,b)=>((b.mv.cap?VAL[b.mv.cap]*10-VAL[b.mv.p]:0)+(b.mv.pr?800:0)) - ((a.mv.cap?VAL[a.mv.cap]*10-VAL[a.mv.p]:0)+(a.mv.pr?800:0)));
-          }
-          let nodes=0, deadline=0;
-          function qsearch(st, alpha, beta){
-            nodes++;
-            const stand=(st.t==='w'?1:-1)*evaluate(st.b);
-            if(stand>=beta) return beta;
-            if(stand>alpha) alpha=stand;
-            const caps=genMoves(st, true);
-            order(caps);
-            for(const item of caps){
-              const sc=-qsearch({b:item.nb, t:st.t==='w'?'b':'w', ep:-1}, -beta, -alpha);
-              if(sc>=beta) return beta;
-              if(sc>alpha) alpha=sc;
-            }
-            return alpha;
-          }
-          function ab(st, depth, alpha, beta, ply){
-            if((nodes & 2047)===0 && performance.now()>deadline) return null;
-            if(depth===0) return qsearch(st, alpha, beta);
-            const moves=genMoves(st, false);
-            if(moves.length===0) return attacked(st.b, findK(st.b, st.t), st.t==='w'?'b':'w') ? (-19000+ply) : 0;
-            order(moves);
-            let best=-99999;
-            for(const item of moves){
-              const ep=item.mv.dbl?((item.mv.from+item.mv.to)>>1):-1;
-              const sc=ab({b:item.nb, t:st.t==='w'?'b':'w', ep}, depth-1, -beta, -alpha, ply+1);
-              if(sc===null) return null;
-              const val=-sc;
-              if(val>best) best=val;
-              if(val>alpha) alpha=val;
-              if(alpha>=beta) break;
-            }
-            return best;
-          }
-          self.onmessage = function(e){
-            const { fen, reqId, budget = 260, maxDepth = 4 } = e.data;
-            const st = parseFen(fen);
-            const moves = genMoves(st, false);
-            if(moves.length===0){
-              const inChk = attacked(st.b, findK(st.b, st.t), st.t==='w'?'b':'w');
-              self.postMessage({ reqId, score: inChk ? (st.t==='w'?-20000:20000) : 0, mate: inChk ? 0 : null, bestMove: null, depth: 0 });
-              return;
-            }
-            order(moves);
-            nodes=0; deadline=performance.now()+budget;
-            let bestScore=0, bestMove=moves[0].mv, reachedDepth=1;
-            for(let d=1; d<=maxDepth; d++){
-              let curBest=-99999, curMv=moves[0].mv, aborted=false, alpha=-99999, beta=99999;
-              for(const item of moves){
-                const ep=item.mv.dbl?((item.mv.from+item.mv.to)>>1):-1;
-                const sc=ab({b:item.nb, t:st.t==='w'?'b':'w', ep}, d-1, -beta, -alpha, 1);
-                if(sc===null){ aborted=true; break; }
-                const val=-sc;
-                if(val>curBest){ curBest=val; curMv=item.mv; }
-                if(val>alpha) alpha=val;
-              }
-              if(!aborted){ bestScore=st.t==='w'?curBest:-curBest; bestMove=curMv; reachedDepth=d; }
-              else break;
-            }
-            let mate=null;
-            if(Math.abs(bestScore)>18000){
-              const plies=19000-Math.abs(bestScore);
-              mate=(bestScore>0?1:-1)*Math.max(1, Math.ceil(plies/2));
-            }
-            self.postMessage({
-              reqId, score: bestScore, mate, depth: reachedDepth,
-              bestMove: { from: bestMove.from, to: bestMove.to, promo: bestMove.pr || null }
-            });
-          };
-        `;
-        try {
-          return new Worker(URL.createObjectURL(new Blob([code], { type: 'application/javascript' })));
-        } catch (err) { return null; }
-      }
-
-      // =======================================================================
-      // 7. APPLICATION STATE & DOM
+      // 6. APPLICATION STATE & DOM
       // =======================================================================
       const ROW_HEIGHT = 46;
       function readDisplayPreference(key, fallback, allowedValues) {
@@ -2995,12 +2687,7 @@
         searchQuery: '',
         modalFocusIdx: 0,
         autoPlayTimer: null,
-        evalOn: false,
-        evalReqId: 0,
-        evalCache: new Map(), // ply -> score
-        lastBestMove: null,
         audioMuted: false,
-        pairingCycle: {},
         // Right-click tactical square highlights
         highlights: [],   // { sq, color }
         localTournamentFiles: new Map(),
@@ -3008,13 +2695,9 @@
         theme: readDisplayPreference('theme', 'light', ['light', 'dark']),
       };
 
-      const evalWorker = createEvalWorker();
-
       const el = {
         matchTitle: document.getElementById('matchTitle'),
         matchMeta: document.getElementById('matchMeta'),
-        btnBook: document.getElementById('btnBook'),
-        btnCrosstable: document.getElementById('btnCrosstable'),
         btnOpenArchive: document.getElementById('btnOpenArchive'),
         archiveCountLabel: document.getElementById('archiveCountLabel'),
         topSideSq: document.getElementById('topSideSq'),
@@ -3023,8 +2706,6 @@
         bottomSideSq: document.getElementById('bottomSideSq'),
         bottomPlayerName: document.getElementById('bottomPlayerName'),
         bottomCap: document.getElementById('bottomCap'),
-        evalBarWrap: document.getElementById('evalBarWrap'),
-        evalBarFill: document.getElementById('evalBarFill'),
         extRanks: document.getElementById('extRanks'),
         extFiles: document.getElementById('extFiles'),
         boardFrame: document.getElementById('boardFrame'),
@@ -3034,12 +2715,11 @@
         scrubberHit: document.getElementById('scrubberHit'),
         scrubberFill: document.getElementById('scrubberFill'),
         scrubberTip: document.getElementById('scrubberTip'),
-        sparklineSvg: document.getElementById('sparklineSvg'),
         moveSheet: document.getElementById('moveSheet'),
-        engineLine: document.getElementById('engineLine'),
         marginaliaText: document.getElementById('marginaliaText'),
         varChips: document.getElementById('varChips'),
         moveRibbon: document.getElementById('moveRibbon'),
+        btnMoveSheet: document.getElementById('btnMoveSheet'),
         btnFirst: document.getElementById('btnFirst'),
         btnPrev: document.getElementById('btnPrev'),
         btnPlay: document.getElementById('btnPlay'),
@@ -3047,18 +2727,11 @@
         btnLast: document.getElementById('btnLast'),
         btnFlip: document.getElementById('btnFlip'),
         btnTheme: document.getElementById('btnTheme'),
-        btnEval: document.getElementById('btnEval'),
-        btnFen: document.getElementById('btnFen'),
-        btnSvg: document.getElementById('btnSvg'),
         btnPgn: document.getElementById('btnPgn'),
         archiveModal: document.getElementById('archiveModal'),
         tabGames: document.getElementById('tabGames'),
-        tabCross: document.getElementById('tabCross'),
-        tabBook: document.getElementById('tabBook'),
         tabLoad: document.getElementById('tabLoad'),
         paneGames: document.getElementById('paneGames'),
-        paneCross: document.getElementById('paneCross'),
-        paneBook: document.getElementById('paneBook'),
         paneLoad: document.getElementById('paneLoad'),
         tabTournaments: document.getElementById('tabTournaments'),
         paneTournaments: document.getElementById('paneTournaments'),
@@ -3074,8 +2747,6 @@
         filterBtns: document.querySelectorAll('.filter-btn'),
         vlistViewport: document.getElementById('vlistViewport'),
         vlistSpacer: document.getElementById('vlistSpacer'),
-        crossWrap: document.getElementById('crossWrap'),
-        bookWrap: document.getElementById('bookWrap'),
         pasteTextarea: document.getElementById('pasteTextarea'),
         btnPickFile: document.getElementById('btnPickFile'),
         btnPickFolder: document.getElementById('btnPickFolder'),
@@ -3105,7 +2776,7 @@
       applyDisplayPreferences();
 
       // =======================================================================
-      // 8. DRY ANALOG WEB AUDIO ENGINE
+      // 7. DRY ANALOG WEB AUDIO ENGINE
       // =======================================================================
       let audioCtx = null, noiseBuffer = null;
 
@@ -3138,7 +2809,7 @@
       }
 
       // =======================================================================
-      // 9. FORMATTING & MATERIAL HELPERS
+      // 8. FORMATTING & MATERIAL HELPERS
       // =======================================================================
       function formatName(name) {
         if (!name) return 'unknown';
@@ -3169,7 +2840,7 @@
       }
 
       // =======================================================================
-      // 10. BOARD RENDERING, VECTORS & 120ms SMOOTH PIECE SLIDING
+      // 9. BOARD RENDERING, VECTORS & 120ms SMOOTH PIECE SLIDING
       // =======================================================================
       function parseFenMap(fen) {
         const rows = fen.split(' ')[0].split('/'), map = {};
@@ -3293,7 +2964,7 @@
       }
 
       // =======================================================================
-      // 11. NAVIGATION & LIVE EXPLORATION
+      // 10. NAVIGATION & LIVE EXPLORATION
       // =======================================================================
       function updateUrlHash() {
         const game = state.games.find(g => g.id === state.selectedGameId);
@@ -3330,7 +3001,6 @@
         updateControlButtons();
         updateUrlHash();
         if (playSound && prev && prev !== node) playMoveAudio(!!(node.cap || node.kingCheckSq));
-        if (state.evalOn) requestEval(node.fen, node.ply);
       }
 
       function stepForward() { if (state.currentNode && state.currentNode.children.length) goToNode(state.currentNode.children[0]); }
@@ -3344,64 +3014,7 @@
       }
 
       // =======================================================================
-      // 12. ENGINE EVALUATION & SPARKLINE
-      // =======================================================================
-      function requestEval(fen, ply) {
-        if (!evalWorker || !state.evalOn) return;
-        state.evalReqId++;
-        el.engineLine.innerHTML = `<span>…</span>`;
-        evalWorker.postMessage({ fen, reqId: state.evalReqId, budget: 260, maxDepth: 4 });
-      }
-
-      function scoreToWhitePct(score, mate) {
-        if (mate !== null) return mate > 0 ? 98 : 2;
-        return Math.max(4, Math.min(96, 50 + (50 * (2 / (1 + Math.exp(-0.0038 * score)) - 1))));
-      }
-
-      if (evalWorker) {
-        evalWorker.onmessage = function (e) {
-          const { reqId, score, mate, bestMove, depth } = e.data;
-          if (reqId !== state.evalReqId || !state.evalOn) return;
-          state.lastBestMove = bestMove;
-          if (state.currentNode && isNodeOnMainline(state.currentNode)) {
-            state.evalCache.set(state.currentNode.ply, mate !== null ? (mate > 0 ? 1200 : -1200) : score);
-            renderSparkline();
-          }
-          el.evalBarFill.style.height = `${scoreToWhitePct(score, mate).toFixed(1)}%`;
-
-          let scoreStr = mate !== null ? (mate > 0 ? `+M${mate}` : `-M${Math.abs(mate)}`) : ((score >= 0 ? '+' : '') + (score / 100).toFixed(1));
-          let sanStr = '';
-          if (bestMove && state.currentNode) {
-            const eng = new ChessEngine(state.currentNode.fen);
-            const mv = eng.applyMoveObj(bestMove);
-            if (mv) sanStr = mv.san;
-          }
-          el.engineLine.innerHTML = `<span>${scoreStr} · d${depth}</span>${sanStr ? `<span class="engine-pv">pv: ${sanStr.toLowerCase()}</span>` : ''}`;
-        };
-      }
-
-      function renderSparkline() {
-        const maxPly = Math.max(1, state.mainline.length - 1);
-        const curPly = state.currentNode ? Math.min(state.currentNode.ply, maxPly) : 0;
-        const pts = [];
-        for (let i = 0; i <= maxPly; i++) {
-          if (!state.evalCache.has(i)) continue;
-          const sc = Math.max(-600, Math.min(600, state.evalCache.get(i)));
-          const x = (i / maxPly) * 400;
-          const y = 13 - (sc / 600) * 11;
-          pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
-        }
-        const curX = (curPly / maxPly) * 400;
-        let svg = `<line x1="0" y1="13" x2="400" y2="13" stroke="#0A0A0A" stroke-opacity="0.12" stroke-width="1"/>`;
-        if (pts.length > 1) {
-          svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="#0A0A0A" stroke-width="1.2"/>`;
-        }
-        svg += `<line x1="${curX.toFixed(1)}" y1="0" x2="${curX.toFixed(1)}" y2="26" stroke="#E12D1B" stroke-width="1.5"/>`;
-        el.sparklineSvg.innerHTML = svg;
-      }
-
-      // =======================================================================
-      // 13. UI RENDERERS
+      // 11. UI RENDERERS
       // =======================================================================
       function renderHeader(game) {
         const h = game.headers;
@@ -3444,7 +3057,6 @@
         el.scrubberTip.style.left = `${pct}%`;
         el.scrubberHit.setAttribute('aria-valuemax', String(maxPly));
         el.scrubberHit.setAttribute('aria-valuenow', String(curPly));
-        if (state.evalOn) renderSparkline();
       }
 
       function renderMoveRibbonAndSheet() {
@@ -3554,7 +3166,6 @@
         const nd = state.currentNode;
         if (!nd) return;
 
-        el.engineLine.classList.toggle('visible', state.evalOn);
         el.marginaliaText.textContent = nd.comment || '';
         el.varChips.innerHTML = '';
 
@@ -3592,7 +3203,7 @@
       }
 
       // =======================================================================
-      // 14. ARCHIVE MANAGEMENT, VIRTUALIZED LIST, CROSSTABLE & OPENING BOOK
+      // 12. ARCHIVE MANAGEMENT & VIRTUALIZED LIST
       // =======================================================================
       function setArchiveGames(games, silent = false) {
         stopAutoPlay();
@@ -3715,8 +3326,6 @@
         state.tree = parseGameTree(game);
         state.mainline = getMainline(state.tree.root);
         state.currentNode = null;
-        state.evalCache.clear();
-
         renderHeader(game);
         renderMoveRibbonAndSheet();
         renderVirtualList();
@@ -3777,208 +3386,8 @@
         el.vlistSpacer.appendChild(frag);
       }
 
-      // Dynamic Round-Robin Crosstable with Sonneborn-Berger Tiebreak
-      function renderCrosstable() {
-        el.crossWrap.innerHTML = '';
-        const curGame = state.games.find(g => g.id === state.selectedGameId);
-        const targetEvent = curGame ? curGame.headers.Event : null;
-        const eventGames = targetEvent ? state.games.filter(g => g.headers.Event === targetEvent) : state.games;
-
-        const stats = new Map();
-        for (const g of eventGames) {
-          const w = formatName(g.headers.White), b = formatName(g.headers.Black);
-          if (!stats.has(w)) stats.set(w, { name: w, pts: 0, sb: 0, results: [] });
-          if (!stats.has(b)) stats.set(b, { name: b, pts: 0, sb: 0, results: [] });
-          if (g.headers.Result === '1-0') { stats.get(w).pts += 1; stats.get(w).results.push({ opp: b, s: 1 }); stats.get(b).results.push({ opp: w, s: 0 }); }
-          else if (g.headers.Result === '0-1') { stats.get(b).pts += 1; stats.get(b).results.push({ opp: w, s: 1 }); stats.get(w).results.push({ opp: b, s: 0 }); }
-          else if (g.headers.Result === '1/2-1/2') { stats.get(w).pts += 0.5; stats.get(b).pts += 0.5; stats.get(w).results.push({ opp: b, s: 0.5 }); stats.get(b).results.push({ opp: w, s: 0.5 }); }
-        }
-        // Compute Sonneborn-Berger
-        for (const p of stats.values()) {
-          let sb = 0;
-          for (const r of p.results) {
-            const oppPts = stats.get(r.opp) ? stats.get(r.opp).pts : 0;
-            if (r.s === 1) sb += oppPts;
-            else if (r.s === 0.5) sb += oppPts * 0.5;
-          }
-          p.sb = sb;
-        }
-
-        const players = Array.from(stats.values()).sort((a, b) => (b.pts - a.pts) || (b.sb - a.sb)).slice(0, 18);
-        const cap = document.createElement('div');
-        cap.className = 'cross-caption';
-        cap.innerHTML = `<span>${escapeHtml((targetEvent || 'archive').toLowerCase())} · ${eventGames.length} games · ranked by pts &amp; sb</span><span>click cell to open pairing</span>`;
-        el.crossWrap.appendChild(cap);
-
-        const tbl = document.createElement('table');
-        tbl.className = 'cross-table';
-        let hRow = '<tr><th>#</th><th style="text-align:left;padding-left:6px;">player</th>';
-        players.forEach((_, i) => hRow += `<th>${i + 1}</th>`);
-        hRow += '<th>pts</th><th>sb</th></tr>';
-        tbl.innerHTML = `<thead>${hRow}</thead>`;
-
-        const tbody = document.createElement('tbody');
-        players.forEach((pR, rIdx) => {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `<td style="color:var(--muted);">${rIdx + 1}</td><td class="p-name">${escapeHtml(pR.name)}</td>`;
-          players.forEach((pC, cIdx) => {
-            const td = document.createElement('td');
-            if (rIdx === cIdx) { td.className = 'diag'; td.textContent = '—'; }
-            else {
-              const ms = eventGames.filter(g => {
-                const w = formatName(g.headers.White), b = formatName(g.headers.Black);
-                return (w === pR.name && b === pC.name) || (w === pC.name && b === pR.name);
-              });
-              if (ms.length) {
-                const resStr = ms.map(g => {
-                  const isW = formatName(g.headers.White) === pR.name;
-                  if (g.headers.Result === '1/2-1/2') return '=';
-                  if (g.headers.Result === '1-0') return isW ? '1' : '0';
-                  if (g.headers.Result === '0-1') return isW ? '0' : '1';
-                  return '*';
-                }).join('');
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'cross-cell-btn';
-                btn.textContent = resStr;
-                btn.addEventListener('click', () => {
-                  const k = `${pR.name}-${pC.name}`;
-                  const idx = (state.pairingCycle[k] || 0) % ms.length;
-                  state.pairingCycle[k] = idx + 1;
-                  selectGame(ms[idx].id);
-                  closeModal();
-                });
-                td.appendChild(btn);
-              } else td.innerHTML = '<span class="cross-cell-ref">·</span>';
-            }
-            tr.appendChild(td);
-          });
-          tr.innerHTML += `<td class="p-pts">${String(pR.pts).replace('.5', '½')}</td><td style="color:var(--muted);">${pR.sb.toFixed(1)}</td>`;
-          tbody.appendChild(tr);
-        });
-        tbl.appendChild(tbody);
-        el.crossWrap.appendChild(tbl);
-      }
-
-      // Dynamic Archive Opening Book
-      function renderOpeningBook() {
-        el.bookWrap.innerHTML = '';
-        const prefix = getPathSans(state.currentNode);
-        const depth = prefix.length;
-        const stats = new Map();
-        let matchedTotal = 0;
-
-        for (const g of state.games) {
-          if (!g.openingPrefix) g.openingPrefix = extractOpeningPrefix(g.movetext, 16);
-          if (g.openingPrefix.length <= depth) continue;
-          let ok = true;
-          for (let i = 0; i < depth; i++) {
-            if (g.openingPrefix[i] !== prefix[i]) { ok = false; break; }
-          }
-          if (!ok) continue;
-          matchedTotal++;
-          const nextSan = g.openingPrefix[depth];
-          if (!stats.has(nextSan)) stats.set(nextSan, { san: nextSan, total: 0, w: 0, d: 0, b: 0 });
-          const st = stats.get(nextSan);
-          st.total++;
-          if (g.headers.Result === '1-0') st.w++;
-          else if (g.headers.Result === '0-1') st.b++;
-          else if (g.headers.Result === '1/2-1/2') st.d++;
-        }
-
-        const head = document.createElement('div');
-        head.className = 'book-head';
-        head.innerHTML = `<span>position: ${prefix.length ? escapeHtml(prefix.join(' ').toLowerCase()) : 'start'}</span><span>${matchedTotal} archive games</span>`;
-        el.bookWrap.appendChild(head);
-
-        if (stats.size === 0) {
-          el.bookWrap.innerHTML += `<div style="padding:24px;text-align:center;color:var(--muted);">no continuation in loaded archive</div>`;
-          return;
-        }
-
-        const sorted = Array.from(stats.values()).sort((a, b) => b.total - a.total);
-        for (const st of sorted) {
-          const wPct = (st.w / st.total) * 100;
-          const dPct = (st.d / st.total) * 100;
-          const bPct = (st.b / st.total) * 100;
-          const row = document.createElement('div');
-          row.className = 'book-row';
-          row.innerHTML = `
-            <span class="book-san">${escapeHtml(st.san)}</span>
-            <span class="book-cnt">${st.total}</span>
-            <div class="book-bar">
-              <div class="bar-w" style="width:${wPct.toFixed(1)}%"></div>
-              <div class="bar-d" style="width:${dPct.toFixed(1)}%"></div>
-              <div class="bar-b" style="width:${bPct.toFixed(1)}%"></div>
-            </div>
-            <span class="book-pct">${Math.round(wPct)}/${Math.round(dPct)}/${Math.round(bPct)}</span>
-          `;
-          el.bookWrap.appendChild(row);
-        }
-      }
-
+      // 13. PGN EXPORT
       // =======================================================================
-      // 15. EXPORTS: SVG DIAGRAM, PGN, FEN
-      // =======================================================================
-      function exportSvgDiagram() {
-        const game = state.games.find(g => g.id === state.selectedGameId);
-        const nd = state.currentNode;
-        if (!game || !nd) return;
-
-        const sqSize = 56, pad = 28, boardW = sqSize * 8, totalW = boardW + pad * 2, totalH = boardW + pad * 2 + 30;
-        const dispRanks = state.flipped ? ['1','2','3','4','5','6','7','8'] : ['8','7','6','5','4','3','2','1'];
-        const dispFiles = state.flipped ? ['h','g','f','e','d','c','b','a'] : ['a','b','c','d','e','f','g','h'];
-        const map = parseFenMap(nd.fen);
-        const displayColors = getComputedStyle(document.documentElement);
-        const pageBg = displayColors.getPropertyValue('--bg').trim();
-        const ink = displayColors.getPropertyValue('--ink').trim();
-        const squareLight = displayColors.getPropertyValue('--sq-light').trim();
-        const squareDark = displayColors.getPropertyValue('--sq-dark').trim();
-
-        let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}">`;
-        svg += `<rect width="${totalW}" height="${totalH}" fill="${pageBg}"/>`;
-        svg += `<g transform="translate(${pad},${pad})">`;
-
-        for (let r = 0; r < 8; r++) {
-          for (let f = 0; f < 8; f++) {
-            const sqName = dispFiles[f] + dispRanks[r];
-            const origR = 8 - parseInt(dispRanks[r], 10), origF = FILES.indexOf(dispFiles[f]);
-            const fill = (origR + origF) % 2 === 0 ? squareLight : squareDark;
-            svg += `<rect x="${f * sqSize}" y="${r * sqSize}" width="${sqSize}" height="${sqSize}" fill="${fill}"/>`;
-            if (sqName === nd.fromSq) svg += `<rect x="${f * sqSize}" y="${r * sqSize}" width="${sqSize}" height="${sqSize}" fill="#E12D1B" fill-opacity="0.14"/>`;
-            if (sqName === nd.toSq) svg += `<rect x="${f * sqSize}" y="${r * sqSize}" width="${sqSize}" height="${sqSize}" fill="#1D5AD6" fill-opacity="0.16"/>`;
-          }
-        }
-        // Include vector layer scaled to boardW
-        svg += `<g transform="scale(${boardW / 800})">${el.vectorLayer.innerHTML}</g>`;
-        // Pieces
-        for (let r = 0; r < 8; r++) {
-          for (let f = 0; f < 8; f++) {
-            const sqName = dispFiles[f] + dispRanks[r];
-            if (map[sqName]) {
-              const inner = PIECE_SVGS[map[sqName]].replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
-              svg += `<g transform="translate(${f * sqSize + 4},${r * sqSize + 4}) scale(${(sqSize - 8) / 45})">${inner}</g>`;
-            }
-          }
-        }
-        svg += `<rect x="0" y="0" width="${boardW}" height="${boardW}" fill="none" stroke="${ink}" stroke-width="1"/>`;
-        for (let i = 0; i < 8; i++) {
-          svg += `<text x="-10" y="${i * sqSize + sqSize / 2 + 3}" font-family="IBM Plex Mono, monospace" font-size="9" fill="${ink}" fill-opacity="0.55" text-anchor="middle">${dispRanks[i]}</text>`;
-          svg += `<text x="${i * sqSize + sqSize / 2}" y="${boardW + 14}" font-family="IBM Plex Mono, monospace" font-size="9" fill="${ink}" fill-opacity="0.55" text-anchor="middle">${dispFiles[i]}</text>`;
-        }
-        svg += `</g>`;
-        const moveLabel = nd.san ? ` · ${nd.moveNumber}${nd.turnMoved === 'w' ? '.' : '...'} ${nd.san.toLowerCase()}` : '';
-        const cap = `${formatName(game.headers.White)} — ${formatName(game.headers.Black)} · ${(game.headers.Event || '').toLowerCase()}${moveLabel}`;
-        svg += `<text x="${pad}" y="${totalH - 10}" font-family="IBM Plex Mono, monospace" font-size="10" fill="${ink}">${escapeHtml(cap)}</text></svg>`;
-
-        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
-        const a = document.createElement('a');
-        a.href = url; a.download = `${game.slug}-ply${nd.ply}.svg`;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast(`exported ${game.slug}-ply${nd.ply}.svg`);
-      }
-
       function serializeTreePgn(node) {
         let out = '';
         let cur = node;
@@ -4014,7 +3423,7 @@
       }
 
       // =======================================================================
-      // 16. MULTI-FILE & RECURSIVE FOLDER LOADER
+      // 14. MULTI-FILE & RECURSIVE FOLDER LOADER
       // =======================================================================
       async function loadFileList(files) {
         const pgnFiles = Array.from(files).filter(f => /\.(pgn|txt)$/i.test(f.name));
@@ -4051,14 +3460,18 @@
       }
 
       // =======================================================================
-      // 17. INTERACTIONS (SQUARE HIGHLIGHTS, MOVE NAVIGATION, WHEEL, SWIPE)
+      // 15. INTERACTIONS (SQUARE HIGHLIGHTS, MOVE NAVIGATION, WHEEL, SWIPE)
       // =======================================================================
       let rClickStartSq = null;
+      let boardTouchStart = null;
 
       el.boardFrame.addEventListener('contextmenu', e => e.preventDefault());
 
       el.boardFrame.addEventListener('pointerdown', (e) => {
         if (e.button === 2) rClickStartSq = clientToSq(e.clientX, e.clientY);
+        if (e.pointerType === 'touch' && e.isPrimary) {
+          boardTouchStart = { x: e.clientX, y: e.clientY };
+        }
       });
 
       el.boardFrame.addEventListener('pointerup', (e) => {
@@ -4077,7 +3490,26 @@
         }
         if (e.button !== 0 || !sq) return;
 
+        if (e.pointerType === 'touch') {
+          const start = boardTouchStart;
+          boardTouchStart = null;
+          if (!start) return;
+          const dx = e.clientX - start.x, dy = e.clientY - start.y;
+          if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            stopAutoPlay();
+            if (dx < 0) stepForward(); else stepBackward();
+          } else if (Math.abs(dx) < 14 && Math.abs(dy) < 14) {
+            navigateFromBoard(e.clientX);
+          }
+          return;
+        }
+
         // Clear square frames first; otherwise click either board half to step.
+        navigateFromBoard(e.clientX);
+      });
+      el.boardFrame.addEventListener('pointercancel', () => { boardTouchStart = null; });
+
+      function navigateFromBoard(clientX) {
         if (state.highlights.length) {
           state.highlights = [];
           renderVectorLayer();
@@ -4085,9 +3517,9 @@
         }
         const rect = el.boardFrame.getBoundingClientRect();
         stopAutoPlay();
-        if (e.clientX - rect.left < rect.width * 0.5) stepBackward();
+        if (clientX - rect.left < rect.width * 0.5) stepBackward();
         else stepForward();
-      });
+      }
 
       // Mouse wheel scrub
       let wheelTs = 0;
@@ -4100,21 +3532,6 @@
         if (e.deltaY > 0) stepForward();
         else if (e.deltaY < 0) stepBackward();
       }, { passive: false });
-
-      // Touch swipe left/right
-      let touchStartX = 0, touchStartY = 0;
-      el.boardFrame.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) { touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; }
-      }, { passive: true });
-      el.boardFrame.addEventListener('touchend', (e) => {
-        if (e.changedTouches.length !== 1) return;
-        const dx = e.changedTouches[0].clientX - touchStartX;
-        const dy = e.changedTouches[0].clientY - touchStartY;
-        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          stopAutoPlay();
-          if (dx < 0) stepForward(); else stepBackward();
-        }
-      }, { passive: true });
 
       // 1px Scrubber drag
       let scrubbing = false;
@@ -4135,6 +3552,7 @@
         else {
           if (state.currentNode && !state.currentNode.children.length) goToNode(state.tree.root, false);
           el.btnPlay.textContent = 'pause'; el.btnPlay.classList.add('playing');
+          el.btnPlay.setAttribute('aria-label', 'Pause game playback');
           state.autoPlayTimer = setInterval(() => {
             if (state.currentNode && state.currentNode.children.length) stepForward();
             else stopAutoPlay();
@@ -4144,18 +3562,10 @@
       function stopAutoPlay() {
         if (state.autoPlayTimer) { clearInterval(state.autoPlayTimer); state.autoPlayTimer = null; }
         el.btnPlay.textContent = 'play'; el.btnPlay.classList.remove('playing');
-      }
-      function toggleEval() {
-        state.evalOn = !state.evalOn;
-        el.evalBarWrap.classList.toggle('visible', state.evalOn);
-        el.scrubberHit.classList.toggle('sparkline-mode', state.evalOn);
-        el.btnEval.classList.toggle('eval-on', state.evalOn);
-        renderMarginalia();
-        if (state.evalOn && state.currentNode) { renderSparkline(); requestEval(state.currentNode.fen, state.currentNode.ply); }
+        el.btnPlay.setAttribute('aria-label', 'Play game moves');
       }
       function flipBoard() {
         state.flipped = !state.flipped;
-        el.evalBarWrap.classList.toggle('flipped', state.flipped);
         if (state.currentNode) { renderBoard(state.currentNode, null); renderPlayerRows(state.currentNode); }
       }
 
@@ -4169,27 +3579,36 @@
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         applyDisplayPreferences(true);
       });
-      el.btnEval.addEventListener('click', toggleEval);
-      el.btnFen.addEventListener('click', () => state.currentNode && copyToClipboard(state.currentNode.fen, 'copied fen'));
-      el.btnSvg.addEventListener('click', exportSvgDiagram);
       el.btnPgn.addEventListener('click', exportCurrentPgn);
-      el.btnBook.addEventListener('click', () => openModal('book'));
-      el.btnCrosstable.addEventListener('click', () => openModal('cross'));
       el.btnOpenArchive.addEventListener('click', () => openModal('games'));
+
+      function setMoveSheetOpen(open) {
+        el.moveSheet.classList.toggle('open', open);
+        el.btnMoveSheet.setAttribute('aria-expanded', String(open));
+        el.btnMoveSheet.setAttribute('aria-label', open ? 'Hide full move list' : 'Show full move list');
+      }
+      el.btnMoveSheet.addEventListener('click', () => {
+        setMoveSheetOpen(!el.moveSheet.classList.contains('open'));
+      });
+      el.moveSheet.addEventListener('click', e => {
+        if (e.target.closest('button')) setMoveSheetOpen(false);
+      });
 
       // Modal
       function openModal(tab = 'games') {
         el.archiveModal.classList.add('open');
         switchModalTab(tab);
-        if (tab === 'games') { renderVirtualList(); setTimeout(() => el.searchInput.focus(), 30); }
-        else if (tab === 'cross') renderCrosstable();
-        else if (tab === 'book') renderOpeningBook();
-        else if (tab === 'load') setTimeout(() => el.pasteTextarea.focus(), 30);
-        else if (tab === 'tournaments') setTimeout(() => el.tournamentSearchInput.focus(), 30);
+        if (tab === 'games') { renderVirtualList(); focusModalField(el.searchInput); }
+        else if (tab === 'load') focusModalField(el.pasteTextarea);
+        else if (tab === 'tournaments') focusModalField(el.tournamentSearchInput);
+      }
+      function focusModalField(field) {
+        if (window.matchMedia && window.matchMedia('(max-width: 560px)').matches) return;
+        setTimeout(() => field.focus(), 30);
       }
       function closeModal() { el.archiveModal.classList.remove('open'); }
       function switchModalTab(tab) {
-        [['games', el.tabGames, el.paneGames], ['tournaments', el.tabTournaments, el.paneTournaments], ['cross', el.tabCross, el.paneCross], ['book', el.tabBook, el.paneBook], ['load', el.tabLoad, el.paneLoad]].forEach(([k, t, p]) => {
+        [['games', el.tabGames, el.paneGames], ['tournaments', el.tabTournaments, el.paneTournaments], ['load', el.tabLoad, el.paneLoad]].forEach(([k, t, p]) => {
           const a = k === tab;
           t.classList.toggle('active', a); t.setAttribute('aria-selected', String(a));
           p.classList.toggle('active', a);
@@ -4199,8 +3618,6 @@
 
       el.tabGames.addEventListener('click', () => { switchModalTab('games'); renderVirtualList(); });
       el.tabTournaments.addEventListener('click', () => switchModalTab('tournaments'));
-      el.tabCross.addEventListener('click', () => { switchModalTab('cross'); renderCrosstable(); });
-      el.tabBook.addEventListener('click', () => { switchModalTab('book'); renderOpeningBook(); });
       el.tabLoad.addEventListener('click', () => switchModalTab('load'));
       el.tournamentSearchInput.addEventListener('input', renderTournamentList);
       el.btnPickTournamentFolder.addEventListener('click', () => el.tournamentFolderInput.click());
@@ -4320,9 +3737,6 @@
         else if (e.key === 'ArrowDown' || e.key === 'End') { e.preventDefault(); stopAutoPlay(); goToNode(state.mainline[state.mainline.length - 1]); }
         else if (e.code === 'Space') { e.preventDefault(); toggleAutoPlay(); }
         else if (e.key === 'f' || e.key === 'F') flipBoard();
-        else if (e.key === 'e' || e.key === 'E') toggleEval();
-        else if (e.key === 'c' || e.key === 'C') openModal('cross');
-        else if (e.key === 'o' || e.key === 'O') openModal('book');
         else if (e.key === 'm' || e.key === 'M') {
           state.audioMuted = !state.audioMuted;
           showToast(state.audioMuted ? 'audio off' : 'audio on');
@@ -4334,7 +3748,7 @@
       window.addEventListener('hashchange', restoreFromHash);
 
       // =======================================================================
-      // 18. STARTUP: LOAD THE ZURICH DATABASE FILE
+      // 16. STARTUP: LOAD THE ZURICH DATABASE FILE
       // =======================================================================
       window.onload = function () {
         if (location.protocol === 'file:') {
