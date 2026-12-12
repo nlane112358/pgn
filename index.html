@@ -934,7 +934,7 @@
       .modal-close { display: inline-grid; place-items: center; min-width: 40px; min-height: 40px; font-size: 22px; }
       .search-strip { padding: 8px 12px; gap: 8px; }
       .search-input { flex-basis: 100%; min-width: 0; font-size: 16px; }
-      .event-select { max-width: 140px; min-height: 36px; font-size: 12px; }
+      .event-select { max-width: 170px; min-height: 36px; font-size: 16px; }
       .filter-btn { min-height: 36px; padding: 4px 8px; font-size: 11px; }
       .tournament-toolbar, .tournament-footer { padding-left: 12px; padding-right: 12px; }
       .tournament-search { font-size: 16px; }
@@ -3440,6 +3440,22 @@
       let rClickStartSq = null;
       let boardTouchStart = null;
       let screenTouchStart = null;
+
+      // Some mobile browsers still zoom on quick taps or multi-touch despite viewport rules.
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', e => {
+        if (e.changedTouches.length !== 1) return;
+        const now = performance.now();
+        const target = e.target;
+        const interactive = target.closest('button, input, textarea, select, a, [role="slider"], .move-ribbon, .scrubber-wrap, .modal-backdrop');
+        if (!interactive && lastTouchEnd && now - lastTouchEnd < 350) e.preventDefault();
+        lastTouchEnd = now;
+      }, { passive: false });
+      document.addEventListener('touchmove', e => {
+        if (e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+      document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
 
       document.body.addEventListener('pointerdown', e => {
         if (e.pointerType === 'touch' && e.isPrimary) {
