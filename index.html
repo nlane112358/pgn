@@ -80,6 +80,7 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
+      touch-action: manipulation;
       background-color: var(--bg);
       color: var(--ink);
       font-family: var(--font-mono);
@@ -525,6 +526,8 @@
     }
     .move-ribbon::-webkit-scrollbar { display: none; }
 
+    .tap-hint { display: none; }
+
     .r-num {
       color: var(--muted);
       font-size: 10px;
@@ -593,13 +596,11 @@
     .sheet-var-btn { color: var(--ink); font-size: 10px; padding: 0 3px; }
     .sheet-var-btn:hover { background: rgba(29, 90, 214, 0.08); }
     .sheet-var-btn.active { color: var(--ink); font-weight: 500; }
-    .move-sheet-toggle { display: none; }
-
     /* 6. Quiet Bottom Control Bar */
     .control-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 6px;
       flex-shrink: 0;
       padding-top: 1px;
@@ -622,7 +623,6 @@
     }
     .ctrl-btn:hover:not(:disabled),
     .ctrl-btn.active { color: var(--ink); }
-    .ctrl-btn.playing { color: var(--ink); }
     .ctrl-btn:disabled { opacity: 1; cursor: default; }
 
     /* =====================================================================
@@ -917,11 +917,11 @@
       .ext-ranks { left: -10px; }
       .scrubber-hit { height: 28px; }
       .marginalia { min-height: 40px; align-items: center; }
-      .move-sheet-toggle { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 4px 8px; border: 1px solid var(--hairline); font-size: 11px; flex-shrink: 0; }
       .sheet-grid { gap: 4px 8px; }
       .sheet-btn, .sheet-var-btn { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 6px; font-size: 12px; }
       .var-chip, .var-return { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 6px; font-size: 11px; }
       .move-ribbon { min-height: 36px; padding: 2px 0; }
+      .tap-hint { display: block; padding: 2px 0; color: var(--muted); font-size: 9px; text-align: center; }
       .r-move { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 32px; font-size: 12px; }
       .control-bar { flex-wrap: wrap; justify-content: center; gap: 2px 12px; padding-bottom: 2px; }
       .ctrl-group { gap: 4px; flex-wrap: nowrap; }
@@ -1013,7 +1013,7 @@
         <svg class="fid-corner fid-bl" viewBox="0 0 7 7" aria-hidden="true"><path d="M3.5 0v7M0 3.5h7" stroke="#0A0A0A" stroke-width="1"/></svg>
         <svg class="fid-corner fid-br" viewBox="0 0 7 7" aria-hidden="true"><path d="M3.5 0v7M0 3.5h7" stroke="#0A0A0A" stroke-width="1"/></svg>
 
-        <div id="boardFrame" class="board-frame" title="Tap left or right side, or swipe, to step through the game">
+        <div id="boardFrame" class="board-frame" title="Tap the left half of the screen to go back or the right half to advance">
           <div id="boardGrid" class="board-grid" role="img" aria-label="Chess position"></div>
           <svg id="vectorLayer" class="vector-layer" viewBox="0 0 800 800" aria-hidden="true"></svg>
           <div id="pieceLayer" class="piece-layer" aria-hidden="true"></div>
@@ -1049,22 +1049,15 @@
         <div class="marginalia-left">
           <span id="marginaliaText" class="marginalia-text"></span>
         </div>
-        <button id="btnMoveSheet" type="button" class="move-sheet-toggle" aria-label="Show full move list" aria-expanded="false" aria-controls="moveSheet">moves</button>
         <div id="varChips" class="var-chips"></div>
       </div>
 
       <div id="moveRibbon" class="move-ribbon"></div>
+      <div class="tap-hint" aria-hidden="true">tap left half to go back · tap right half to advance</div>
     </section>
 
-    <!-- 7. Quiet Bottom Controls -->
-    <nav class="control-bar" aria-label="Playback and tools">
-      <div class="ctrl-group">
-        <button id="btnFirst" type="button" class="ctrl-btn" title="First move (↑)" aria-label="Go to first move">|&lt;</button>
-        <button id="btnPrev" type="button" class="ctrl-btn" title="Previous move (←)" aria-label="Previous move">&lt;</button>
-        <button id="btnPlay" type="button" class="ctrl-btn" title="Auto-play (Space)" aria-label="Play game moves">play</button>
-        <button id="btnNext" type="button" class="ctrl-btn" title="Next move (→)" aria-label="Next move">&gt;</button>
-        <button id="btnLast" type="button" class="ctrl-btn" title="Last move (↓)" aria-label="Go to last move">&gt;|</button>
-      </div>
+    <!-- 7. Board Tools -->
+    <nav class="control-bar" aria-label="Board tools">
       <div class="ctrl-group">
         <button id="btnFlip" type="button" class="ctrl-btn" title="Flip board (F)">flip</button>
         <button id="btnTheme" type="button" class="ctrl-btn" title="Switch to dark mode" aria-pressed="false">dark</button>
@@ -2686,7 +2679,6 @@
         eventFilter: 'ALL',
         searchQuery: '',
         modalFocusIdx: 0,
-        autoPlayTimer: null,
         audioMuted: false,
         // Right-click tactical square highlights
         highlights: [],   // { sq, color }
@@ -2719,12 +2711,6 @@
         marginaliaText: document.getElementById('marginaliaText'),
         varChips: document.getElementById('varChips'),
         moveRibbon: document.getElementById('moveRibbon'),
-        btnMoveSheet: document.getElementById('btnMoveSheet'),
-        btnFirst: document.getElementById('btnFirst'),
-        btnPrev: document.getElementById('btnPrev'),
-        btnPlay: document.getElementById('btnPlay'),
-        btnNext: document.getElementById('btnNext'),
-        btnLast: document.getElementById('btnLast'),
         btnFlip: document.getElementById('btnFlip'),
         btnTheme: document.getElementById('btnTheme'),
         btnPgn: document.getElementById('btnPgn'),
@@ -2998,7 +2984,6 @@
         renderScrubber();
         updateMoveHighlight();
         renderMarginalia();
-        updateControlButtons();
         updateUrlHash();
         if (playSound && prev && prev !== node) playMoveAudio(!!(node.cap || node.kingCheckSq));
       }
@@ -3085,7 +3070,7 @@
             btn.dataset.nid = nd.id;
             btn.dataset.ply = nd.ply;
             btn.textContent = nd.san + nd.nag;
-            btn.addEventListener('click', () => { stopAutoPlay(); goToNode(nd); });
+            btn.addEventListener('click', () => goToNode(nd));
             rFrag.appendChild(btn);
           }
 
@@ -3102,7 +3087,7 @@
               sb.className = 'sheet-btn';
               sb.dataset.nid = nd.id;
               sb.textContent = nd.san + nd.nag;
-              sb.addEventListener('click', () => { stopAutoPlay(); goToNode(nd); });
+              sb.addEventListener('click', () => goToNode(nd));
               sheetGrid.appendChild(sb);
             } else sheetGrid.appendChild(document.createElement('div'));
           }
@@ -3129,7 +3114,7 @@
                   const pref = vc.turnMoved === 'w' ? `${vc.moveNumber}. ` : (vc === nd.parent.children[v] ? `${vc.moveNumber}... ` : '');
                   vb.textContent = pref + vc.san + vc.nag;
                   const target = vc;
-                  vb.addEventListener('click', () => { stopAutoPlay(); goToNode(target); });
+                  vb.addEventListener('click', () => goToNode(target));
                   vRow.appendChild(vb);
                   vc = vc.children[0] || null;
                 }
@@ -3188,25 +3173,16 @@
             chip.className = 'var-chip';
             const pref = alt.turnMoved === 'w' ? `${alt.moveNumber}.` : `${alt.moveNumber}…`;
             chip.textContent = `${pref}${alt.san}${alt.nag}`;
-            chip.addEventListener('click', () => { stopAutoPlay(); goToNode(alt); });
+            chip.addEventListener('click', () => goToNode(alt));
             el.varChips.appendChild(chip);
           }
         }
-      }
-
-      function updateControlButtons() {
-        const nd = state.currentNode;
-        el.btnFirst.disabled = !nd || !nd.parent;
-        el.btnPrev.disabled = !nd || !nd.parent;
-        el.btnNext.disabled = !nd || nd.children.length === 0;
-        el.btnLast.disabled = !nd || nd.children.length === 0;
       }
 
       // =======================================================================
       // 12. ARCHIVE MANAGEMENT & VIRTUALIZED LIST
       // =======================================================================
       function setArchiveGames(games, silent = false) {
-        stopAutoPlay();
         if (!games.length) { showToast('no valid pgn games found'); return; }
         state.games = games;
         state.searchQuery = '';
@@ -3319,7 +3295,6 @@
       }
 
       function selectGame(gameId, updateHash = true) {
-        stopAutoPlay();
         const game = state.games.find(g => g.id === gameId);
         if (!game) return;
         state.selectedGameId = gameId;
@@ -3464,6 +3439,24 @@
       // =======================================================================
       let rClickStartSq = null;
       let boardTouchStart = null;
+      let screenTouchStart = null;
+
+      document.body.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'touch' && e.isPrimary) {
+          screenTouchStart = { x: e.clientX, y: e.clientY, target: e.target };
+        }
+      });
+      document.body.addEventListener('pointerup', e => {
+        const start = screenTouchStart;
+        screenTouchStart = null;
+        if (!start || e.pointerType !== 'touch' || !e.isPrimary) return;
+        if (Math.abs(e.clientX - start.x) >= 14 || Math.abs(e.clientY - start.y) >= 14) return;
+        if (e.target.closest('.board-frame')) return;
+        const ignoredTargets = 'button, input, textarea, select, a, [role="slider"], .move-ribbon, .scrubber-wrap, .modal-backdrop';
+        if (start.target.closest(ignoredTargets) || e.target.closest(ignoredTargets)) return;
+        navigateFromScreen(e.clientX);
+      });
+      document.body.addEventListener('pointercancel', () => { screenTouchStart = null; });
 
       el.boardFrame.addEventListener('contextmenu', e => e.preventDefault());
 
@@ -3496,7 +3489,6 @@
           if (!start) return;
           const dx = e.clientX - start.x, dy = e.clientY - start.y;
           if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-            stopAutoPlay();
             if (dx < 0) stepForward(); else stepBackward();
           } else if (Math.abs(dx) < 14 && Math.abs(dy) < 14) {
             navigateFromBoard(e.clientX);
@@ -3516,8 +3508,17 @@
           return;
         }
         const rect = el.boardFrame.getBoundingClientRect();
-        stopAutoPlay();
         if (clientX - rect.left < rect.width * 0.5) stepBackward();
+        else stepForward();
+      }
+
+      function navigateFromScreen(clientX) {
+        if (state.highlights.length) {
+          state.highlights = [];
+          renderVectorLayer();
+          return;
+        }
+        if (clientX < window.innerWidth * 0.5) stepBackward();
         else stepForward();
       }
 
@@ -3528,7 +3529,6 @@
         const now = performance.now();
         if (now - wheelTs < 55) return;
         wheelTs = now;
-        stopAutoPlay();
         if (e.deltaY > 0) stepForward();
         else if (e.deltaY < 0) stepBackward();
       }, { passive: false });
@@ -3541,39 +3541,17 @@
         const idx = Math.round(ratio * (state.mainline.length - 1));
         if (state.mainline[idx] && state.mainline[idx] !== state.currentNode) goToNode(state.mainline[idx], false);
       }
-      el.scrubberHit.addEventListener('pointerdown', (e) => { scrubbing = true; stopAutoPlay(); el.scrubberHit.setPointerCapture(e.pointerId); scrubToClientX(e.clientX); });
+      el.scrubberHit.addEventListener('pointerdown', (e) => { scrubbing = true; el.scrubberHit.setPointerCapture(e.pointerId); scrubToClientX(e.clientX); });
       el.scrubberHit.addEventListener('pointermove', (e) => { if (scrubbing) scrubToClientX(e.clientX); });
       el.scrubberHit.addEventListener('pointerup', () => { scrubbing = false; });
       el.scrubberHit.addEventListener('pointercancel', () => { scrubbing = false; });
 
       // Controls & Toggles
-      function toggleAutoPlay() {
-        if (state.autoPlayTimer) stopAutoPlay();
-        else {
-          if (state.currentNode && !state.currentNode.children.length) goToNode(state.tree.root, false);
-          el.btnPlay.textContent = 'pause'; el.btnPlay.classList.add('playing');
-          el.btnPlay.setAttribute('aria-label', 'Pause game playback');
-          state.autoPlayTimer = setInterval(() => {
-            if (state.currentNode && state.currentNode.children.length) stepForward();
-            else stopAutoPlay();
-          }, 760);
-        }
-      }
-      function stopAutoPlay() {
-        if (state.autoPlayTimer) { clearInterval(state.autoPlayTimer); state.autoPlayTimer = null; }
-        el.btnPlay.textContent = 'play'; el.btnPlay.classList.remove('playing');
-        el.btnPlay.setAttribute('aria-label', 'Play game moves');
-      }
       function flipBoard() {
         state.flipped = !state.flipped;
         if (state.currentNode) { renderBoard(state.currentNode, null); renderPlayerRows(state.currentNode); }
       }
 
-      el.btnFirst.addEventListener('click', () => { stopAutoPlay(); goToNode(state.tree.root); });
-      el.btnPrev.addEventListener('click', () => { stopAutoPlay(); stepBackward(); });
-      el.btnPlay.addEventListener('click', toggleAutoPlay);
-      el.btnNext.addEventListener('click', () => { stopAutoPlay(); stepForward(); });
-      el.btnLast.addEventListener('click', () => { stopAutoPlay(); goToNode(state.mainline[state.mainline.length - 1]); });
       el.btnFlip.addEventListener('click', flipBoard);
       el.btnTheme.addEventListener('click', () => {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
@@ -3581,18 +3559,6 @@
       });
       el.btnPgn.addEventListener('click', exportCurrentPgn);
       el.btnOpenArchive.addEventListener('click', () => openModal('games'));
-
-      function setMoveSheetOpen(open) {
-        el.moveSheet.classList.toggle('open', open);
-        el.btnMoveSheet.setAttribute('aria-expanded', String(open));
-        el.btnMoveSheet.setAttribute('aria-label', open ? 'Hide full move list' : 'Show full move list');
-      }
-      el.btnMoveSheet.addEventListener('click', () => {
-        setMoveSheetOpen(!el.moveSheet.classList.contains('open'));
-      });
-      el.moveSheet.addEventListener('click', e => {
-        if (e.target.closest('button')) setMoveSheetOpen(false);
-      });
 
       // Modal
       function openModal(tab = 'games') {
@@ -3731,11 +3697,10 @@
         const tag = document.activeElement && document.activeElement.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
-        if (e.key === 'ArrowRight') { e.preventDefault(); stopAutoPlay(); stepForward(); }
-        else if (e.key === 'ArrowLeft') { e.preventDefault(); stopAutoPlay(); stepBackward(); }
-        else if (e.key === 'ArrowUp' || e.key === 'Home') { e.preventDefault(); stopAutoPlay(); goToNode(state.tree.root); }
-        else if (e.key === 'ArrowDown' || e.key === 'End') { e.preventDefault(); stopAutoPlay(); goToNode(state.mainline[state.mainline.length - 1]); }
-        else if (e.code === 'Space') { e.preventDefault(); toggleAutoPlay(); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); stepForward(); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); stepBackward(); }
+        else if (e.key === 'ArrowUp' || e.key === 'Home') { e.preventDefault(); goToNode(state.tree.root); }
+        else if (e.key === 'ArrowDown' || e.key === 'End') { e.preventDefault(); goToNode(state.mainline[state.mainline.length - 1]); }
         else if (e.key === 'f' || e.key === 'F') flipBoard();
         else if (e.key === 'm' || e.key === 'M') {
           state.audioMuted = !state.audioMuted;
